@@ -1,0 +1,516 @@
+{
+  "n_cells": 10413,
+  "baselines": {
+    "Mean of training data (no model)": {
+      "spatial_block_cv": {
+        "r2": -0.02090483187167136,
+        "rmse_c": 2.1682417151298234
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": -0.061250654835932394,
+          "rmse_c": 1.8866619302618348
+        },
+        "delhi": {
+          "r2": -0.02806205368887804,
+          "rmse_c": 2.4849224998977477
+        },
+        "bengaluru": {
+          "r2": -0.01752448597463263,
+          "rmse_c": 1.512521492296151
+        }
+      }
+    },
+    "Linear regression (ridge)": {
+      "spatial_block_cv": {
+        "r2": 0.7577450357918605,
+        "rmse_c": 1.0562127569199864
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.48438338263230774,
+          "rmse_c": 1.3150690392908218
+        },
+        "delhi": {
+          "r2": 0.7288032487667228,
+          "rmse_c": 1.2762784172130717
+        },
+        "bengaluru": {
+          "r2": 0.6582158540279912,
+          "rmse_c": 0.8766072876489126
+        }
+      }
+    },
+    "Random forest": {
+      "spatial_block_cv": {
+        "r2": 0.8459211852175839,
+        "rmse_c": 0.8423382662066858
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5558434769341605,
+          "rmse_c": 1.2205431085347611
+        },
+        "delhi": {
+          "r2": 0.6129146407549128,
+          "rmse_c": 1.5247777864870413
+        },
+        "bengaluru": {
+          "r2": 0.714130301381102,
+          "rmse_c": 0.8017023966763759
+        }
+      }
+    },
+    "XGBoost, no monotone constraints": {
+      "spatial_block_cv": {
+        "r2": 0.8521656570775556,
+        "rmse_c": 0.8250926789557032
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5747705697063341,
+          "rmse_c": 1.1942541465452825
+        },
+        "delhi": {
+          "r2": 0.5316761706318609,
+          "rmse_c": 1.677167012478592
+        },
+        "bengaluru": {
+          "r2": 0.6994497199840872,
+          "rmse_c": 0.8220300398635247
+        }
+      }
+    },
+    "XGBoost with monotone constraints (ours)": {
+      "spatial_block_cv": {
+        "r2": 0.8291302760773802,
+        "rmse_c": 0.8870490290087685
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5197097173316478,
+          "rmse_c": 1.2692202735457254
+        },
+        "delhi": {
+          "r2": 0.6125732437734607,
+          "rmse_c": 1.5254500410604985
+        },
+        "bengaluru": {
+          "r2": 0.5231091159292502,
+          "rmse_c": 1.0354726454471168
+        }
+      }
+    }
+  },
+  "ablation": {
+    "All features (ours)": {
+      "spatial_block_cv": {
+        "r2": 0.8291302760773802,
+        "rmse_c": 0.8870490290087685
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5197097173316478,
+          "rmse_c": 1.2692202735457254
+        },
+        "delhi": {
+          "r2": 0.6125732437734607,
+          "rmse_c": 1.5254500410604985
+        },
+        "bengaluru": {
+          "r2": 0.5231091159292502,
+          "rmse_c": 1.0354726454471168
+        }
+      }
+    },
+    "Without Satellite indices (NDVI, NDBI, albedo)": {
+      "spatial_block_cv": {
+        "r2": 0.5470092607266124,
+        "rmse_c": 1.4443077038911745
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.3170584651888192,
+          "rmse_c": 1.513480618148236
+        },
+        "delhi": {
+          "r2": 0.2685169157182449,
+          "rmse_c": 2.096067805300586
+        },
+        "bengaluru": {
+          "r2": -0.23895842024655578,
+          "rmse_c": 1.6690044161176047
+        }
+      }
+    },
+    "Without Land cover (built, green, bare, farmland)": {
+      "spatial_block_cv": {
+        "r2": 0.8097232150274877,
+        "rmse_c": 0.9360692273314769
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.48704009454373254,
+          "rmse_c": 1.3116767207645483
+        },
+        "delhi": {
+          "r2": 0.6568637294140548,
+          "rmse_c": 1.4356100737233064
+        },
+        "bengaluru": {
+          "r2": 0.4967850614704551,
+          "rmse_c": 1.063667482548938
+        }
+      }
+    },
+    "Without Urban form from OpenStreetMap (buildings, roads)": {
+      "spatial_block_cv": {
+        "r2": 0.8307189572566898,
+        "rmse_c": 0.8829156781118176
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5250519799539838,
+          "rmse_c": 1.2621417746211616
+        },
+        "delhi": {
+          "r2": 0.5527263644383125,
+          "rmse_c": 1.6390410607281911
+        },
+        "bengaluru": {
+          "r2": 0.6029403102907736,
+          "rmse_c": 0.9448372772702934
+        }
+      }
+    },
+    "Without Distance to park and water": {
+      "spatial_block_cv": {
+        "r2": 0.8223820461227521,
+        "rmse_c": 0.904395717812729
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5244975646169889,
+          "rmse_c": 1.2628782201257083
+        },
+        "delhi": {
+          "r2": 0.59177815184438,
+          "rmse_c": 1.5658541441213993
+        },
+        "bengaluru": {
+          "r2": 0.4168137103448565,
+          "rmse_c": 1.145071940849944
+        }
+      }
+    },
+    "Without Terrain (height vs city)": {
+      "spatial_block_cv": {
+        "r2": 0.8166268495478722,
+        "rmse_c": 0.9189310773825218
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.4984403155725937,
+          "rmse_c": 1.297019217121936
+        },
+        "delhi": {
+          "r2": 0.5405750083804921,
+          "rmse_c": 1.661156277695181
+        },
+        "bengaluru": {
+          "r2": 0.5533886107546584,
+          "rmse_c": 1.002060670538984
+        }
+      }
+    }
+  },
+  "constraints": {
+    "All constraints (ours)": {
+      "spatial_block_cv": {
+        "r2": 0.8291302760773802,
+        "rmse_c": 0.8870490290087685
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5197097173316478,
+          "rmse_c": 1.2692202735457254
+        },
+        "delhi": {
+          "r2": 0.6125732437734607,
+          "rmse_c": 1.5254500410604985
+        },
+        "bengaluru": {
+          "r2": 0.5231091159292502,
+          "rmse_c": 1.0354726454471168
+        }
+      }
+    },
+    "Relax only: Vegetation (NDVI)": {
+      "spatial_block_cv": {
+        "r2": 0.8392131229574412,
+        "rmse_c": 0.860479178599767
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5201969755746283,
+          "rmse_c": 1.2685762932332605
+        },
+        "delhi": {
+          "r2": 0.505040869304628,
+          "rmse_c": 1.724200846077039
+        },
+        "bengaluru": {
+          "r2": 0.5379281379296991,
+          "rmse_c": 1.0192574194024984
+        }
+      }
+    },
+    "Relax only: Built-up index (NDBI)": {
+      "spatial_block_cv": {
+        "r2": 0.833981696749976,
+        "rmse_c": 0.8743655769074595
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5493550595871995,
+          "rmse_c": 1.2294258780016567
+        },
+        "delhi": {
+          "r2": 0.6053856018321588,
+          "rmse_c": 1.5395352859434213
+        },
+        "bengaluru": {
+          "r2": 0.590225154686804,
+          "rmse_c": 0.9598464600232175
+        }
+      }
+    },
+    "Relax only: Built-up land share": {
+      "spatial_block_cv": {
+        "r2": 0.8295878435723429,
+        "rmse_c": 0.8858605302968361
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5200693270882724,
+          "rmse_c": 1.2687450302634773
+        },
+        "delhi": {
+          "r2": 0.6629432292330453,
+          "rmse_c": 1.4228355628483667
+        },
+        "bengaluru": {
+          "r2": 0.5397159104141671,
+          "rmse_c": 1.017283736869351
+        }
+      }
+    },
+    "Relax only: Green cover share": {
+      "spatial_block_cv": {
+        "r2": 0.8335590391104595,
+        "rmse_c": 0.8754778710737755
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5264257869658833,
+          "rmse_c": 1.260315053762876
+        },
+        "delhi": {
+          "r2": 0.5524878121938593,
+          "rmse_c": 1.639478091633102
+        },
+        "bengaluru": {
+          "r2": 0.563018544606364,
+          "rmse_c": 0.9911984709271043
+        }
+      }
+    },
+    "Relax only: Building footprint share": {
+      "spatial_block_cv": {
+        "r2": 0.8330405473716949,
+        "rmse_c": 0.8768404415465294
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5404483089003869,
+          "rmse_c": 1.2415158970529845
+        },
+        "delhi": {
+          "r2": 0.610384022814249,
+          "rmse_c": 1.5297538775410526
+        },
+        "bengaluru": {
+          "r2": 0.5808484483213752,
+          "rmse_c": 0.9707662277384661
+        }
+      }
+    },
+    "Relax only: Road density": {
+      "spatial_block_cv": {
+        "r2": 0.8381248200070754,
+        "rmse_c": 0.863386389532575
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5539272626923337,
+          "rmse_c": 1.2231731553891847
+        },
+        "delhi": {
+          "r2": 0.6034713697193071,
+          "rmse_c": 1.5432648287705961
+        },
+        "bengaluru": {
+          "r2": 0.6451496852223038,
+          "rmse_c": 0.8932061762390988
+        }
+      }
+    },
+    "Relax only: Distance to nearest park": {
+      "spatial_block_cv": {
+        "r2": 0.8313960205592931,
+        "rmse_c": 0.8811482364370892
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5277237954976375,
+          "rmse_c": 1.2585866845484017
+        },
+        "delhi": {
+          "r2": 0.5202253713405007,
+          "rmse_c": 1.6975470597714086
+        },
+        "bengaluru": {
+          "r2": 0.5373318682519297,
+          "rmse_c": 1.0199148456649705
+        }
+      }
+    },
+    "No constraints at all": {
+      "spatial_block_cv": {
+        "r2": 0.8521656570775556,
+        "rmse_c": 0.8250926789557032
+      },
+      "leave_one_city_out": {
+        "chennai": {
+          "r2": 0.5747705697063341,
+          "rmse_c": 1.1942541465452825
+        },
+        "delhi": {
+          "r2": 0.5316761706318609,
+          "rmse_c": 1.677167012478592
+        },
+        "bengaluru": {
+          "r2": 0.6994497199840872,
+          "rmse_c": 0.8220300398635247
+        }
+      }
+    }
+  },
+  "weight_schemes": {
+    "Equal weights (the one we use)": {
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "per_city": {
+        "bengaluru": {
+          "spearman": 1.0,
+          "hotspot_overlap": 1.0
+        },
+        "chennai": {
+          "spearman": 1.0,
+          "hotspot_overlap": 1.0
+        },
+        "delhi": {
+          "spearman": 1.0,
+          "hotspot_overlap": 1.0
+        }
+      }
+    },
+    "Exposure-heavy": {
+      "weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "per_city": {
+        "bengaluru": {
+          "spearman": 0.9794804360355353,
+          "hotspot_overlap": 0.8083067092651757
+        },
+        "chennai": {
+          "spearman": 0.983375248187925,
+          "hotspot_overlap": 0.8369565217391305
+        },
+        "delhi": {
+          "spearman": 0.9762976031066433,
+          "hotspot_overlap": 0.6508379888268156
+        }
+      }
+    },
+    "Sensitivity-heavy": {
+      "weights": [
+        0.25,
+        0.5,
+        0.25
+      ],
+      "per_city": {
+        "bengaluru": {
+          "spearman": 0.9703191561255979,
+          "hotspot_overlap": 0.779874213836478
+        },
+        "chennai": {
+          "spearman": 0.9663923725507904,
+          "hotspot_overlap": 0.7978723404255319
+        },
+        "delhi": {
+          "spearman": 0.9653736994639205,
+          "hotspot_overlap": 0.5994587280108254
+        }
+      }
+    },
+    "Adaptive-capacity-heavy": {
+      "weights": [
+        0.25,
+        0.25,
+        0.5
+      ],
+      "per_city": {
+        "bengaluru": {
+          "spearman": 0.9760665252881281,
+          "hotspot_overlap": 0.7415384615384616
+        },
+        "chennai": {
+          "spearman": 0.9653573340767743,
+          "hotspot_overlap": 0.7512953367875648
+        },
+        "delhi": {
+          "spearman": 0.9432839740254707,
+          "hotspot_overlap": 0.3840749414519906
+        }
+      }
+    },
+    "Heat only (exposure alone)": {
+      "weights": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "per_city": {
+        "bengaluru": {
+          "spearman": 0.8496509573557659,
+          "hotspot_overlap": 0.33176470588235296
+        },
+        "chennai": {
+          "spearman": 0.8273215133844476,
+          "hotspot_overlap": 0.4322033898305085
+        },
+        "delhi": {
+          "spearman": 0.7764230022431337,
+          "hotspot_overlap": 0.2147995889003083
+        }
+      }
+    }
+  }
+}

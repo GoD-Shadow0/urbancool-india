@@ -79,6 +79,25 @@ def get_metrics():
 
 
 @st.cache_data(show_spinner=False)
+def get_analysis():
+    f = DATA_DIR / "models" / "analysis.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+@st.cache_data(show_spinner="Estimating every site in the city...")
+def plan_table(city_, name, strength):
+    """What-if result of one intervention applied to every cell of a city (cached per city/intervention)."""
+    d_, _, _ = load_city(city_)
+    r_ = reference_df(city_)
+    new_ = whatif.apply_scenario(d_, name, strength, whatif.fit_slopes(r_))
+    res_ = whatif.run_scenario(get_scenario_model(), new_, d_, r_, get_config()["index"])
+    out = d_[["cell_id", "lat", "lon", "pop", "vuln_index", "hotspot", "main_driver", "lst_c"]].copy()
+    out["cooling_c"] = -res_["d_lst"].to_numpy()
+    out["vuln_after"] = res_["vuln_new"].to_numpy()
+    return out
+
+
+@st.cache_data(show_spinner=False)
 def all_cities_df():
     return pd.concat([load_city(c)[0] for c in available_cities()], ignore_index=True)
 
@@ -162,7 +181,7 @@ if "cell" not in st.session_state or st.session_state.get("cell_city") != city:
     st.session_state["cell"] = df.sort_values("vuln_index", ascending=False)["cell_id"].iloc[0]
     st.session_state["cell_city"] = city
 
-tab_map, tab_hot, tab_method = st.tabs(["Map and cell explorer", "Hotspots and cities", "Method and limits"])
+tab_map, tab_hot, tab_plan, tab_method = st.tabs(["Map and cell explorer", "Hotspots and cities", "Budget planner", "Method and limits"])
 
 # --------------------------------------------------------------------------- tab 1
 with tab_map:
@@ -298,6 +317,21 @@ with tab_map:
         st.caption("Assumes about half of the added vegetation replaces built surface. Estimated by the heat model from patterns in the data; "
                    "it is a scenario estimate, not proof of cause and effect.")
 
+    st.divider()
+    with st.expander("Compare this cell with another cell"):
+        other = st.selectbox("Other cell", [c for c in hot_ids[:100] if c != cid] or [cid], key="compare_cell")
+        o = df[df["cell_id"] == other].iloc[0]
+        fields = [("Vulnerability (0-1)", "vuln_index", "{:.2f}"), ("Exposure", "E", "{:.2f}"), ("Sensitivity", "S", "{:.2f}"),
+                  ("Low adaptive capacity (1 - A)", None, "{:.2f}"), ("Surface temperature (°C)", "lst_c", "{:.1f}"),
+                  ("People", "pop", "{:,.0f}"), ("Children/elderly share", "vulnerable_share", "{:.0%}"),
+                  ("Vegetation (NDVI)", "ndvi", "{:.2f}"), ("Green cover share", "green_frac", "{:.0%}"),
+                  ("Built-up land share", "built_frac", "{:.0%}"), ("Main driver", "main_driver", "{}")]
+        def _val(r, key, fmt, name):
+            v = (1 - r["A"]) if key is None else r[key]
+            return fmt.format(v)
+        st.dataframe(pd.DataFrame({"": [f[0] for f in fields], cid: [_val(row, k, f, n) for n, k, f in fields],
+                                   other: [_val(o, k, f, n) for n, k, f in fields]}), hide_index=True)
+
 # --------------------------------------------------------------------------- tab 2
 with tab_hot:
     st.subheader(f"Top hotspots in {CITY_NAMES[city]}")
@@ -334,7 +368,51 @@ with tab_hot:
                          "Hotspot cells": int(d["hotspot"].sum()), "People in hotspots": int(d.loc[d["hotspot"], "pop"].sum())})
         st.dataframe(pd.DataFrame(rows).style.format({"Median surface temp (°C)": "{:.1f}", "People in hotspots": "{:,}", "Cells": "{:,}", "Hotspot cells": "{:,}"}),
                      hide_index=True)
+        summary = pd.DataFrame(rows)
+        st.download_button("Download city summary (CSV)", summary.to_csv(index=False).encode(), file_name="city_summary.csv", mime="text/csv")
         st.caption("Scores are scaled within each city, so hotspots show where a city is worst relative to itself, not which city is worse.")
+
+# --------------------------------------------------------------------------- budget planner
+with tab_plan:
+    st.subheader(f"Budget planner: where should the first sites go in {CITY_NAMES[city]}?")
+    st.write("Pick an intervention and how many sites you can afford. The planner tries it in every cell and picks the cells "
+             "where it helps the most people.")
+    p1, p2, p3 = st.columns(3)
+    iv = p1.selectbox("Intervention", list(whatif.INTERVENTIONS), format_func=lambda k: whatif.INTERVENTIONS[k], key="plan_iv")
+    n_sites = p2.slider("Number of sites (500 m cells)", 1, 200, 20, 1, key="plan_n")
+    goal = p3.radio("Goal", ["Most people cooled (people x cooling)", "Most cooling per site", "Hotspot cells only, most people cooled"], key="plan_goal")
+    pt = plan_table(city, iv, 1.0)
+    pt = pt[pt["cooling_c"] > 0.05].copy()
+    pt["people_degrees"] = pt["pop"] * pt["cooling_c"]
+    if goal.startswith("Hotspot"):
+        pt = pt[pt["hotspot"]]
+    pick = pt.sort_values("cooling_c" if goal.startswith("Most cooling") else "people_degrees", ascending=False).head(n_sites).reset_index(drop=True)
+    if pick.empty:
+        st.info("No cell has a meaningful modelled effect for this intervention.")
+    else:
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Sites chosen", f"{len(pick):,}")
+        m2.metric("People living in these cells", f"{int(pick['pop'].sum()):,}")
+        m3.metric("Average cooling per site", f"{pick['cooling_c'].mean():.1f} °C")
+        m4.metric("Hotspot cells among them", f"{int(pick['hotspot'].sum()):,}")
+        mp1, mp2 = st.columns([3, 2], gap="large")
+        with mp1:
+            pts = pick.assign(label=pick["cell_id"] + ": " + pick["cooling_c"].round(1).astype(str) + " °C, " + pick["pop"].astype(int).astype(str) + " people")
+            deck = pdk.Deck(layers=[pdk.Layer("ScatterplotLayer", pts, get_position="[lon, lat]", get_radius=260, get_fill_color=[192, 75, 43, 200],
+                                              pickable=True, stroked=True, get_line_color=[255, 255, 255, 255], line_width_min_pixels=1)],
+                            initial_view_state=view_state(grid), map_provider="carto", map_style="light", tooltip={"text": "{label}"})
+            st.pydeck_chart(deck, height=480, key=f"plan_map_{city}_{iv}")
+        with mp2:
+            tbl = pick.assign(rank=pick.index + 1, map="https://www.google.com/maps?q=" + pick["lat"].astype(str) + "," + pick["lon"].astype(str))
+            tbl = tbl[["rank", "cell_id", "pop", "cooling_c", "vuln_index", "vuln_after", "main_driver", "map"]].rename(columns={
+                "pop": "People", "cooling_c": "Cooling (°C)", "vuln_index": "Vulnerability now", "vuln_after": "After", "main_driver": "Main driver", "map": "Open map"})
+            st.dataframe(tbl, hide_index=True, height=480, column_config={
+                "People": st.column_config.NumberColumn(format="%d"), "Cooling (°C)": st.column_config.NumberColumn(format="%.2f"),
+                "Vulnerability now": st.column_config.NumberColumn(format="%.2f"), "After": st.column_config.NumberColumn(format="%.2f"),
+                "Open map": st.column_config.LinkColumn(display_text="open")})
+        st.download_button("Download this plan (CSV)", pick.to_csv(index=False).encode(), file_name=f"{city}_{iv}_plan.csv", mime="text/csv")
+        st.caption("Standard intervention doses are used (see the cell explorer). The ranking of sites is more reliable than the absolute cooling numbers, "
+                   "which come from the what-if model and are indicative. Check space, ownership and cost on the ground before building.")
 
 # --------------------------------------------------------------------------- tab 3
 with tab_method:
@@ -374,6 +452,33 @@ with tab_method:
         st.caption("Within each city: change in surface temperature associated with +10 percentage points of vegetation "
                    "(half replacing built surface, half replacing bare or farm land), controlling for buildings, roads, distance to parks and water, and height. "
                    "An association in the data, not proof of cause and effect.")
+    an = get_analysis()
+    if an:
+        st.subheader("Why this model? Baselines, ablation and weights")
+        def _tab(block):
+            rows = []
+            for name, m in block.items():
+                r = {"Model": name, "CV R²": m["spatial_block_cv"]["r2"], "CV RMSE (°C)": m["spatial_block_cv"]["rmse_c"]}
+                for c_, v_ in m["leave_one_city_out"].items():
+                    r[f"Unseen {CITY_NAMES.get(c_, c_)} R²"] = v_["r2"]
+                rows.append(r)
+            return pd.DataFrame(rows).set_index("Model").style.format("{:.2f}")
+        st.markdown("**Baselines** (same spatial-block validation)")
+        st.dataframe(_tab(an["baselines"]))
+        st.markdown("**Ablation** (accuracy when one group of inputs is removed)")
+        st.dataframe(_tab(an["ablation"]))
+        if an.get("constraints"):
+            st.markdown("**Physical constraints** (accuracy when each 'more of this means hotter/cooler' rule is relaxed)")
+            st.dataframe(_tab(an["constraints"]))
+        st.markdown("**Other index weightings** (agreement with the equal-weight ranking; hotspot overlap = share of the top 10% in common)")
+        wrows = []
+        for name, v in an["weight_schemes"].items():
+            r = {"Scheme": name, "Weights E / S / low A": " / ".join(f"{w:.2f}" for w in v["weights"])}
+            for c_, x in v["per_city"].items():
+                r[f"{CITY_NAMES.get(c_, c_)} rank agreement"] = x["spearman"]
+                r[f"{CITY_NAMES.get(c_, c_)} hotspot overlap"] = x["hotspot_overlap"]
+            wrows.append(r)
+        st.dataframe(pd.DataFrame(wrows).set_index("Scheme").style.format({k: "{:.2f}" for k in wrows[0] if k not in ("Scheme", "Weights E / S / low A")}))
     st.subheader("Limits")
     st.markdown("""
 - Land surface temperature is the ground's skin temperature, not air temperature or how hot people feel.

@@ -8,6 +8,7 @@ Steps (run in this order):
   clean      merge, quality-filter, winsorise, fill, engineer    (offline)
   index      vulnerability index + weight-sensitivity test + maps (offline)
   train      LST model + SHAP + spatial-CV metrics for the app (offline)
+  analyze    baselines, ablation, weight schemes, hotspot table for the paper (offline; --geocode adds place names)
   demo       fabricate DEMO data for 3 cities and run grid/clean/index/train on it (offline)
 """
 import argparse
@@ -21,7 +22,8 @@ def _cities(cfg, name):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="urbancool")
-    ap.add_argument("step", choices=["grid", "check-gee", "gee", "osm", "clean", "index", "train", "demo"])
+    ap.add_argument("step", choices=["grid", "check-gee", "gee", "osm", "clean", "index", "train", "analyze", "demo"])
+    ap.add_argument("--geocode", action="store_true", help="analyze: look up neighbourhood names (needs internet)")
     ap.add_argument("--city", default="all")
     ap.add_argument("--config", default="config.yaml")
     a = ap.parse_args(argv)
@@ -33,6 +35,16 @@ def main(argv=None):
     if a.step == "demo":
         from .demo import build_demo
         return build_demo(a.config, "demo_data")
+    if a.step == "analyze":
+        from . import analysis
+        frames = [pd.read_csv(city_dirs(cfg, c)["processed"] / f"{c}_vulnerability.csv") for c in cities]
+        d0 = city_dirs(cfg, cities[0])
+        res, hot = analysis.run_analysis(pd.concat(frames, ignore_index=True), d0["processed"].parent / "models",
+                                         d0["reports"], geocode=a.geocode)
+        print("wrote data/models/analysis.json and", d0["reports"] / "analysis")
+        for name, m in res["baselines"].items():
+            print(f"{name:45s} CV R2 {m['spatial_block_cv']['r2']:.3f}  RMSE {m['spatial_block_cv']['rmse_c']:.2f}")
+        return
     if a.step == "train":
         from . import modeling
         frames = [pd.read_csv(city_dirs(cfg, c)["processed"] / f"{c}_vulnerability.csv") for c in cities]

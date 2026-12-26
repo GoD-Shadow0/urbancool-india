@@ -18,7 +18,10 @@ from sklearn.metrics import r2_score, mean_squared_error
 FEATURES = ["ndvi", "ndbi", "albedo", "built_frac", "green_frac", "bldg_cover", "road_density",
             "wc_bare", "wc_crop", "dist_green_m", "dist_water_m", "elev_rel"]
 # +1: higher value -> hotter, -1: higher value -> cooler, 0: unconstrained
-MONOTONE = {"ndvi": -1, "ndbi": 1, "albedo": -1, "built_frac": 1, "green_frac": -1, "bldg_cover": 1,
+# Albedo is left unconstrained in the main (explanation) model: in these hot, dry cities bright surfaces (bare soil, concrete,
+# dry land) are hotter, so forcing "more albedo = cooler" cost 0.055 R2 (see reports/analysis/constraints.csv). The what-if
+# model keeps albedo at -1 (below) so that cool roofs are never predicted to warm a cell.
+MONOTONE = {"ndvi": -1, "ndbi": 1, "albedo": 0, "built_frac": 1, "green_frac": -1, "bldg_cover": 1,
             "road_density": 1, "wc_bare": 0, "wc_crop": 0, "dist_green_m": 1, "dist_water_m": 0, "elev_rel": 0}
 NICE = {"ndvi": "Vegetation (NDVI)", "ndbi": "Built-up index (NDBI)", "albedo": "Surface albedo",
         "built_frac": "Built-up land share", "green_frac": "Green cover share", "bldg_cover": "Building footprint share",
