@@ -1,0 +1,75 @@
+# UrbanCool India - pipeline configuration
+# Edit this file, not the code.
+
+paths:
+  data_dir: data            # raw/ and processed/ are created inside it
+  reports_dir: reports
+
+grid:
+  size_m: 500               # cell size in metres (square cells in local UTM)
+  min_cover: 0.5            # keep a cell only if >= 50% of it lies inside the city boundary
+
+gee:
+  project: "urbancool-india-517815"   # Earth Engine now needs a Cloud project id
+  years: [2021, 2022, 2023, 2024, 2025]  # years pooled into one median composite
+  max_cloud_pct_s2: 40
+  chunk_cells: 400          # cells sent to Earth Engine per request
+  worldpop_year: 2020
+  ntl_years: [2023, 2024]   # VIIRS night-lights years
+
+# months = hot, pre-monsoon window used for the composite (chosen per city climate).
+# boundary_file: optional GeoJSON/GPKG path; if null the boundary is fetched from OSM by name.
+# ALWAYS look at reports/<city>_grid_preview.png and override the boundary if it looks wrong.
+cities:
+  chennai:
+    place: "Chennai, Tamil Nadu, India"
+    boundary_file: null
+    utm_epsg: 32644
+    months: [4, 5, 6]
+  delhi:
+    place: "Delhi, India"
+    boundary_file: null
+    utm_epsg: 32643
+    months: [4, 5, 6]
+  bengaluru:
+    place: "Bengaluru, Karnataka, India"
+    boundary_file: null
+    utm_epsg: 32643
+    months: [3, 4, 5]
+
+osm:
+  tile_deg: 0.08            # query the city in ~9 km tiles to avoid Overpass time-outs
+  sleep_s: 2
+
+cleaning:
+  min_lst_valid_frac: 0.6   # drop cells where < 60% of 30 m pixels have a clear LST
+  max_water_frac: 0.5       # drop cells that are mostly water (LST not comparable)
+  winsor: [0.01, 0.99]
+  max_gap_fill_neighbours: 2  # a cell needs >= this many valid neighbours to be filled
+
+# Vulnerability index. Sign +1 = higher value means MORE of that component.
+# Exposure and sensitivity: higher = worse. Adaptive capacity: higher = better (inverted at the end).
+index:
+  scope: city               # city = normalise within each city; pooled = across all cities
+  scheme: minmax            # minmax | rank
+  indicators:
+    exposure:
+      lst_c: 1
+      ndbi: 1
+      bldg_cover: 1
+      built_frac: 1
+    sensitivity:
+      pop_density: 1
+      vulnerable_share: 1
+    adaptive_capacity:
+      ndvi: 1
+      green_frac: 1
+      dist_green_m: -1
+      dist_health_m: -1
+      ntl: 1
+  component_weights:
+    exposure: 0.3333
+    sensitivity: 0.3333
+    adaptive_capacity: 0.3334
+  hotspot_top_frac: 0.10
+  sensitivity_runs: 500

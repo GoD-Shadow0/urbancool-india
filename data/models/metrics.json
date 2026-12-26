@@ -1,0 +1,77 @@
+{
+  "spatial_block_cv": {
+    "r2": 0.7737380813985937,
+    "rmse_c": 1.020753314229707
+  },
+  "leave_one_city_out": {
+    "chennai": {
+      "r2": 0.5054300910632225,
+      "rmse_c": 1.287949827052434
+    },
+    "delhi": {
+      "r2": 0.5882416568054285,
+      "rmse_c": 1.5726221475239717
+    },
+    "bengaluru": {
+      "r2": 0.4677556527024769,
+      "rmse_c": 1.0939176985602064
+    }
+  },
+  "scenario_model": {
+    "spatial_block_cv": {
+      "r2": 0.5455216137720387,
+      "rmse_c": 1.4466773536595372
+    },
+    "leave_one_city_out": {
+      "chennai": {
+        "r2": 0.29752487822493157,
+        "rmse_c": 1.5349724133472524
+      },
+      "delhi": {
+        "r2": 0.20471786837561634,
+        "rmse_c": 2.1855653470938736
+      },
+      "bengaluru": {
+        "r2": -0.27149244443850495,
+        "rmse_c": 1.69077575623453
+      }
+    }
+  },
+  "scenario_ensemble_size": 20,
+  "regression_check": {
+    "bengaluru": {
+      "per_10pp_c": -0.5835319643967949,
+      "ci95_low": -0.6795587303697765,
+      "ci95_high": -0.49471709944632586,
+      "n_cells": 2821
+    },
+    "chennai": {
+      "per_10pp_c": -0.31884378103305955,
+      "ci95_low": -0.5382683882779299,
+      "ci95_high": -0.07952888726625199,
+      "n_cells": 1689
+    },
+    "delhi": {
+      "per_10pp_c": -0.6633219163848451,
+      "ci95_low": -0.7529865033380773,
+      "ci95_high": -0.5558159675241927,
+      "n_cells": 5903
+    }
+  },
+  "n_cells": 10413,
+  "features": [
+    "ndvi",
+    "ndbi",
+    "albedo",
+    "built_frac",
+    "green_frac",
+    "bldg_cover",
+    "road_density",
+    "wc_bare",
+    "wc_crop",
+    "dist_green_m",
+    "dist_water_m",
+    "elev_rel"
+  ],
+  "shap_base_value_c": 0.07708624005317688
+}
