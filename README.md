@@ -4,7 +4,7 @@ UrbanCool India maps heat vulnerability across Chennai, Delhi and Bengaluru on a
 
 ## Team
 
-**Utkarsh Raj and Anushka Sharma**  
+**[Utkarsh Raj](https://github.com/GoD-Shadow0)** and **[Anushka Sharma](https://github.com/ianushkasharma)**<br>
 B.Tech CSE, SRM Institute of Science and Technology, Kattankulathur  
 Major project 21CSP401L · Guided by Dr. G Venkatesan
 
