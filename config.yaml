@@ -10,7 +10,7 @@ grid:
   min_cover: 0.5            # keep a cell only if >= 50% of it lies inside the city boundary
 
 gee:
-  project: "urbancool-india-517815"   # Earth Engine now needs a Cloud project id
+  project: "YOUR-GOOGLE-CLOUD-PROJECT"   # Earth Engine now needs a Cloud project id
   years: [2021, 2022, 2023, 2024, 2025]  # years pooled into one median composite
   max_cloud_pct_s2: 40
   chunk_cells: 400          # cells sent to Earth Engine per request
